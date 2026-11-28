@@ -1,4 +1,4 @@
-// Jarvis Glass 시뮬레이터: 실제 안경 대신 브라우저에서 HUD와 알림 흐름을 확인한다.
+// LENSAX 시뮬레이터: 실제 안경 대신 브라우저에서 HUD와 알림 흐름을 확인한다.
 const $ = (id) => document.getElementById(id);
 let userId = null, sock = null, meetingId = null, hudTimer = null;
 

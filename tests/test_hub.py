@@ -1,7 +1,7 @@
 import os
 
-os.environ.setdefault("JARVIS_LLM_MODE", "mock")
-os.environ.setdefault("JARVIS_NOTIFIER_INTERVAL", "3600")
+os.environ.setdefault("LENSAX_LLM_MODE", "mock")
+os.environ.setdefault("LENSAX_NOTIFIER_INTERVAL", "3600")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -25,7 +25,7 @@ def test_rag_finds_timeout_doc_with_scope():
 
 def test_profiles_inherit():
     dev = ws.profiles["dev"]
-    assert "Jarvis" in dev.system_prompt and "개발자" in dev.system_prompt
+    assert "렌삭스" in dev.system_prompt and "개발자" in dev.system_prompt
     assert dev.doc_scopes == ["common", "dev"]
 
 
@@ -83,4 +83,4 @@ def test_websocket_rejects_unknown_user():
 
 
 def test_static_simulator_served():
-    assert "JARVIS GLASS" in client.get("/").text
+    assert "LENSAX" in client.get("/").text

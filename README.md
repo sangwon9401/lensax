@@ -1,8 +1,8 @@
-# Jarvis Glass
+# LENSAX (렌삭스)
 
-**폐쇄망 + 소형 언어모델(SLM) 기반, 전 직원이 함께 쓰는 업무용 AI 글래스**
+**모든 직원의 시야에 AI를.** 폐쇄망 + 소형 언어모델(SLM) 기반, 전 직원이 함께 쓰는 업무용 AI 글래스
 
-> 아이언맨 혼자 쓰는 자비스가 아니라, 회사의 모든 직원이 각자의 부서에 맞춘 자비스의 도움을 받는다.
+> **LENS + AX(AI Transformation).** 아이언맨 혼자 쓰는 자비스가 아니라, 회사의 모든 직원이 각자의 부서에 맞춘 자비스의 도움을 받는다.
 
 출근해서 안경을 쓰면 오늘 할 일과 회의가 정리되어 보이고, 메일·메신저·JIRA 알림을 받고,
 회의에 들어가면 회의록을 기록하면서 필요한 사내 정보를 띄워 준다. 모든 데이터와 모델은 사내망 안에만 있다.
@@ -42,9 +42,9 @@ OpenAI 호환 API를 제공하는 사내 모델 서버라면 무엇이든 붙일
 ```bash
 # 예: Ollama
 ollama pull qwen2.5:7b
-export JARVIS_LLM_MODE=openai
-export JARVIS_LLM_BASE_URL=http://localhost:11434/v1
-export JARVIS_LLM_MODEL=qwen2.5:7b
+export LENSAX_LLM_MODE=openai
+export LENSAX_LLM_BASE_URL=http://localhost:11434/v1
+export LENSAX_LLM_MODEL=qwen2.5:7b
 uvicorn hub.main:app --port 8000
 ```
 

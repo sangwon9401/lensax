@@ -1,4 +1,4 @@
-"""Jarvis Glass Hub API 서버.
+"""LENSAX Hub API 서버.
 
 실행: uvicorn hub.main:app --host 0.0.0.0 --port 8000
 글래스 시뮬레이터: http://localhost:8000/
@@ -33,7 +33,7 @@ async def lifespan(_: FastAPI):
     task.cancel()
 
 
-app = FastAPI(title="Jarvis Glass Hub", lifespan=lifespan)
+app = FastAPI(title="LENSAX Hub", lifespan=lifespan)
 
 
 def _user(user_id: str):

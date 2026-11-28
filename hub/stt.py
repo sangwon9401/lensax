@@ -1,6 +1,6 @@
 """(선택) 로컬 음성 인식. faster-whisper가 설치되어 있으면 사용한다.
 
-폐쇄망에서는 모델 파일을 미리 반입해서 JARVIS_STT_MODEL에 로컬 경로를 지정한다.
+폐쇄망에서는 모델 파일을 미리 반입해서 LENSAX_STT_MODEL에 로컬 경로를 지정한다.
 """
 from __future__ import annotations
 
