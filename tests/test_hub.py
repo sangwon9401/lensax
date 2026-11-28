@@ -84,3 +84,17 @@ def test_websocket_rejects_unknown_user():
 
 def test_static_simulator_served():
     assert "LENSAX" in client.get("/").text
+
+
+def test_look_accepts_photo_and_question():
+    jpeg = b"\xff\xd8\xff\xe0" + b"0" * 2048
+    r = client.post("/api/look", data={"user_id": "kim", "question": "이 문서의 승인 API 타임아웃 설정 맞아?"},
+                    files={"image": ("p.jpg", jpeg, "image/jpeg")})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["answer"] and body["sources"]
+
+
+def test_look_default_question():
+    r = client.post("/api/look", data={"user_id": "kim"}, files={"image": ("p.jpg", b"\xff\xd8xx", "image/jpeg")})
+    assert r.json()["question"].startswith("지금 내가 보고 있는 것")

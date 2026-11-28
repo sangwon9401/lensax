@@ -6,6 +6,7 @@ mode=mock 이면 모델 없이도 데모가 돌아가도록 규칙 기반 응답
 """
 from __future__ import annotations
 
+import base64
 import logging
 
 import httpx
@@ -43,6 +44,35 @@ class LLM:
             log.warning("LLM 호출 실패: %s", e)
             base = fallback if fallback is not None else _mock_reply(user)
             return f"(로컬 모델 응답 실패, 기본 응답) {base}"
+
+    async def vision(self, system: str, question: str, image: bytes, *, mime: str = "image/jpeg",
+                     max_tokens: int = 400, fallback: str | None = None) -> str:
+        """사진 + 질문 → 답. OpenAI 호환 image_url(data URI) 형식을 쓴다 (Ollama, vLLM, llama.cpp 지원)."""
+        fb = fallback if fallback is not None else f"[mock 모드] 사진({len(image) // 1024}KB)을 받았습니다. 비전 모델을 연결하면 내용을 설명합니다."
+        if self.s.llm_mode != "openai" or not self.s.vlm_model:
+            return fb
+        url = f"data:{mime};base64,{base64.b64encode(image).decode()}"
+        payload = {
+            "model": self.s.vlm_model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": [
+                    {"type": "text", "text": question},
+                    {"type": "image_url", "image_url": {"url": url}},
+                ]},
+            ],
+            "max_tokens": max_tokens,
+            "temperature": 0.2,
+            "stream": False,
+        }
+        try:
+            async with httpx.AsyncClient(timeout=self.s.llm_timeout * 2) as c:
+                r = await c.post(f"{self.s.llm_base_url.rstrip('/')}/chat/completions", json=payload)
+                r.raise_for_status()
+                return r.json()["choices"][0]["message"]["content"].strip()
+        except Exception as e:
+            log.warning("VLM 호출 실패: %s", e)
+            return f"(비전 모델 응답 실패, 기본 응답) {fb}"
 
     async def health(self) -> dict:
         if self.s.llm_mode != "openai":

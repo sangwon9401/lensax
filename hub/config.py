@@ -14,6 +14,8 @@ class Settings:
     llm_mode: str = field(default_factory=lambda: os.getenv("LENSAX_LLM_MODE", "mock"))  # mock | openai
     llm_base_url: str = field(default_factory=lambda: os.getenv("LENSAX_LLM_BASE_URL", "http://localhost:11434/v1"))
     llm_model: str = field(default_factory=lambda: os.getenv("LENSAX_LLM_MODEL", "qwen2.5:3b"))
+    # 비전 모델 (사진 이해). 비우면 vision 기능은 텍스트 fallback으로만 동작
+    vlm_model: str = field(default_factory=lambda: os.getenv("LENSAX_VLM_MODEL", "qwen2.5vl:3b"))
     llm_timeout: float = field(default_factory=lambda: float(os.getenv("LENSAX_LLM_TIMEOUT", "60")))
 
     data_dir: Path = field(default_factory=lambda: Path(os.getenv("LENSAX_DATA_DIR", ROOT / "data")))

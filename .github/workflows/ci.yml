@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  hub-and-bridge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/lensax-glass/platformio.ini') }}
+      - run: pip install platformio
+      - name: Build firmware (config.example.h 사용)
+        working-directory: firmware/lensax-glass
+        run: pio run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lensax-glass-firmware
+          path: firmware/lensax-glass/.pio/build/xiao_esp32s3_sense/firmware.bin

@@ -5,11 +5,14 @@ SLM은 길고 복잡한 추론에 약하므로, 정렬·필터·우선순위 같
 """
 from __future__ import annotations
 
+import logging
 from datetime import datetime
 
 from .models import Item
 from .rag import format_context
 from .workspace import Workspace
+
+audit = logging.getLogger("lensax.audit")
 
 
 def _task_sort_key(i: Item):
@@ -104,3 +107,21 @@ async def draft_reply(ws: Workspace, user_id: str, item_id: str, intent: str = "
     )
     draft = await ws.llm.chat(profile.system_prompt, prompt, max_tokens=500, fallback=fallback)
     return {"item": item.to_dict(), "draft": draft, "sources": [h.to_dict() for h in hits]}
+
+
+DEFAULT_LOOK_QUESTION = "지금 내가 보고 있는 것을 업무 관점에서 짧게 설명하고, 문서라면 핵심만 요약해줘."
+
+
+async def look(ws: Workspace, user_id: str, image: bytes, question: str = "") -> dict:
+    """안경 카메라 사진 + (선택) 음성 질문에 답한다.
+
+    사진은 메모리에서만 처리하고 저장하지 않는다 (보안 원칙). 감사 로그에는 메타데이터만 남긴다.
+    """
+    user = ws.user(user_id)
+    profile = ws.profile_for(user)
+    q = question.strip() or DEFAULT_LOOK_QUESTION
+    hits = ws.docs.search(question, scopes=profile.doc_scopes, k=2) if question.strip() else []
+    prompt = q + (f"\n\n[참고 문서]\n{format_context(hits, 1000)}" if hits else "")
+    answer = await ws.llm.vision(profile.system_prompt, prompt, image)
+    audit.info("look user=%s bytes=%d question=%r", user_id, len(image), q[:80])
+    return {"answer": answer, "question": q, "sources": [h.to_dict() for h in hits]}

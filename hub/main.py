@@ -10,7 +10,7 @@ import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime
 
-from fastapi import FastAPI, File, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -149,8 +149,19 @@ async def speech_to_text(file: UploadFile = File(...)):
     if not stt.available():
         raise HTTPException(501, "STT 미설치: pip install faster-whisper 후 모델을 반입하세요")
     audio = await file.read()
-    text = await asyncio.to_thread(stt.transcribe, audio, settings.stt_model)
+    suffix = "." + (file.filename or "a.webm").rsplit(".", 1)[-1]
+    text = await asyncio.to_thread(stt.transcribe, audio, settings.stt_model, suffix)
     return {"text": text}
+
+
+@app.post("/api/look")
+async def look(user_id: str = Form(...), question: str = Form(""), image: UploadFile = File(...)):
+    """안경 카메라 사진(+질문) → 답변."""
+    _user(user_id)
+    data = await image.read()
+    if not data:
+        raise HTTPException(400, "빈 이미지")
+    return await assistant.look(ws, user_id, data, question)
 
 
 @app.post("/api/demo/inject")

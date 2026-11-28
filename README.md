@@ -20,8 +20,10 @@
 | 회의 모드 | ✅ | 발화 기록, 관련 문서 자동 추천, 종료 시 회의록(결정/액션) |
 | 부서별 프로필 | ✅ | `profiles/*.yaml`: 프롬프트, 문서 범위, 브리핑 관점 |
 | 음성 인식(STT) | ⚙️ 선택 | `faster-whisper` 설치 시 누르고 말하기 |
+| 사진 보고 답하기 | ✅ | `POST /api/look`: 안경 카메라 사진 + 질문 → 로컬 비전 모델 |
+| 안경 펌웨어 | 🧪 v0 | XIAO ESP32-S3 Sense: 버튼으로 촬영/음성 질문 → [하드웨어 가이드](docs/HARDWARE.md) |
+| 자리 PC 브릿지 | ✅ | 안경 ↔ 허브 중계, 이어폰 음성 출력, 실시간 알림 읽어 주기 |
 | 실제 사내 시스템 연동 | ⏳ | 현재는 `data/mock/*.json` 목 데이터 |
-| 안경 하드웨어 | ⏳ | [로드맵](docs/ROADMAP.md) 참고 |
 
 ## 빠른 시작
 
@@ -56,9 +58,16 @@ uvicorn hub.main:app --port 8000
 pytest -q
 ```
 
+## 안경 만들기
+
+👉 **[docs/HARDWARE.md](docs/HARDWARE.md)**: 구매 목록, 조립, 펌웨어 업로드, 전체 연결 테스트
+
 ## 구조
 
 ```
+firmware/lensax-glass/  안경 펌웨어 (PlatformIO, XIAO ESP32-S3 Sense)
+bridge/              자리 PC용 브릿지 (안경 ↔ 허브, 음성 출력)
+tools/fake_glass.py  하드웨어 없이 브릿지 테스트
 hub/                 중앙 허브 서버 (사내 서버 1대에서 실행)
   main.py            API + WebSocket + 시뮬레이터 정적 파일 제공
   assistant.py       브리핑 / 질의응답 / 답장 초안
