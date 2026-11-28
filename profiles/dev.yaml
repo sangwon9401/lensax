@@ -1,0 +1,7 @@
+name: 개발팀
+extends: default
+system_prompt_extra: |
+  사용자는 개발자입니다. 장애, 코드 리뷰, JIRA 이슈 맥락을 우선 고려하고
+  기술 용어는 그대로 사용하세요.
+doc_scopes: [common, dev]
+briefing_focus: 장애/긴급 이슈, 리뷰 요청, 마감 임박 티켓

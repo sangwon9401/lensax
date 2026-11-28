@@ -1,0 +1,14 @@
+# 사용자 → 부서 매핑. 실제 환경에서는 사내 LDAP/AD에서 가져온다.
+users:
+  - id: kim
+    name: 김개발
+    department: dev
+    email: kim@corp.local
+  - id: park
+    name: 박리드
+    department: dev
+    email: park@corp.local
+  - id: lee
+    name: 이영업
+    department: sales
+    email: lee@corp.local

@@ -1,0 +1,12 @@
+[
+  {"id": "PAY-231", "title": "결제 승인 API 타임아웃 재시도 로직 추가", "at": "+1d", "priority": 1, "to": ["kim"],
+   "body": "승인 API 응답 지연 시 최대 3회 지수 백오프 재시도. 장애 회고 액션 아이템.", "meta": {"status": "In Progress", "due": "내일"}},
+  {"id": "PAY-198", "title": "정산 배치 로그 레벨 정리", "at": "+5d", "priority": 4, "to": ["kim"],
+   "body": "불필요한 DEBUG 로그 제거", "meta": {"status": "To Do", "due": "다음 주"}},
+  {"id": "PAY-240", "title": "코드 리뷰: 환불 API 멱등성 처리", "at": "+4h", "priority": 2, "to": ["kim", "park"],
+   "body": "PR #482 리뷰 요청. 멱등성 키 저장 방식 검토 필요", "meta": {"status": "Review", "due": "오늘"}},
+  {"id": "SALES-77", "title": "A사 제안서 초안 작성", "at": "+2d", "priority": 1, "to": ["lee"],
+   "body": "차세대 정산 시스템 제안서. 경쟁사 대비 차별점 정리", "meta": {"status": "In Progress", "due": "모레"}},
+  {"id": "SALES-80", "title": "B사 견적서 회신", "at": "+5h", "priority": 2, "to": ["lee"],
+   "body": "B사 요청 견적 회신. 할인율 승인 필요", "meta": {"status": "To Do", "due": "오늘"}}
+]

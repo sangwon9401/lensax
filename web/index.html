@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis Glass Simulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>JARVIS GLASS</strong> <span class="muted">시뮬레이터 v0</span>
+  <span id="status" class="pill">연결 안 됨</span>
+  <span id="llm" class="pill muted"></span>
+</header>
+
+<main>
+  <!-- 안경 시야 -->
+  <section class="lens">
+    <video id="cam" autoplay muted playsinline></video>
+    <div class="hud">
+      <div class="hud-top">
+        <span id="clock"></span>
+        <span id="next-meeting"></span>
+      </div>
+      <div id="hud-main" class="hud-card hidden"></div>
+      <div id="toasts"></div>
+      <div id="meeting-bar" class="hidden">● REC <span id="meeting-title"></span> <span id="meeting-count"></span></div>
+    </div>
+  </section>
+
+  <!-- 조작 패널 (실제 글래스에서는 음성/터치패드가 대신함) -->
+  <section class="panel">
+    <div class="row">
+      <select id="user"></select>
+      <button id="wear" class="primary">안경 착용 (출근)</button>
+      <label class="small"><input type="checkbox" id="tts" checked> 음성 읽기</label>
+      <label class="small"><input type="checkbox" id="camOn"> 카메라</label>
+    </div>
+
+    <h3>오늘</h3>
+    <div id="today" class="muted">안경을 착용하면 브리핑이 시작됩니다.</div>
+
+    <h3>Jarvis에게 묻기</h3>
+    <div class="row">
+      <input id="q" placeholder="예) 결제 승인 타임아웃이 몇 초였지?">
+      <button id="askBtn">질문</button>
+      <button id="mic" title="누르고 말하기 (로컬 STT 필요)">🎤</button>
+    </div>
+
+    <h3>회의 모드</h3>
+    <div class="row">
+      <input id="mTitle" placeholder="회의 제목">
+      <button id="mStart">회의 시작</button>
+      <button id="mEnd" disabled>종료 · 회의록</button>
+    </div>
+    <div class="row">
+      <input id="speaker" placeholder="화자" style="max-width:90px" value="박리드">
+      <input id="utter" placeholder="발화 입력 (STT 대신) 후 Enter" disabled>
+    </div>
+    <div class="small muted">샘플: "지난번 장애 때 승인 API 타임아웃이 문제였죠" / "재시도는 최대 3회로 하기로 결정합시다" / "김개발님이 금요일까지 PAY-231 처리해 주세요"</div>
+
+    <h3>데모</h3>
+    <div class="row">
+      <button id="inject">새 메일 도착 시뮬레이션</button>
+    </div>
+
+    <h3>출력</h3>
+    <pre id="out" class="muted">—</pre>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
