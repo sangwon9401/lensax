@@ -13,11 +13,12 @@
 #include <driver/i2s.h>
 #include <esp_camera.h>
 
-#if __has_include("config.h")
-#include "config.h"
+// 프레임워크에도 config.h 라는 파일이 있어서, 프로젝트 파일을 경로로 정확히 가리킨다
+#if __has_include("../include/config.h")
+#include "../include/config.h"
 #else
 #warning "include/config.h 가 없어 config.example.h 값으로 빌드합니다"
-#include "config.example.h"
+#include "../include/config.example.h"
 #endif
 
 #include "boards.h" // 보드별 핀 (platformio.ini 의 env 로 선택)
