@@ -1,4 +1,4 @@
-// LENSAX 글래스 펌웨어 v0 (Seeed XIAO ESP32-S3 Sense)
+// LENSAX 글래스 펌웨어 v0 (DFRobot DFR1154 / Seeed XIAO ESP32-S3 Sense)
 //
 // 조작 (보드의 BOOT 버튼 하나로 동작, 납땜 불필요):
 //   - 짧게 누르기 : 사진 촬영 → "지금 보고 있는 것" 설명 요청
@@ -20,11 +20,7 @@
 #include "config.example.h"
 #endif
 
-// ---- 보드 핀 (XIAO ESP32-S3 Sense) ----
-static const int BUTTON_PIN = 0;    // BOOT 버튼, 눌리면 LOW
-static const int USER_LED_PIN = 21; // 보드 LED, LOW 일 때 켜짐
-static const int MIC_CLK_PIN = 42;  // PDM 마이크
-static const int MIC_DATA_PIN = 41;
+#include "boards.h" // 보드별 핀 (platformio.ini 의 env 로 선택)
 
 // ---- 동작 파라미터 ----
 static const uint32_t SAMPLE_RATE = 16000;
@@ -38,7 +34,7 @@ static uint32_t g_lastHeartbeat = 0;
 
 // ------------------------------------------------------------------ LED
 static void led(bool on) {
-  digitalWrite(USER_LED_PIN, on ? LOW : HIGH);
+  digitalWrite(USER_LED_PIN, (on != USER_LED_ACTIVE_LOW) ? HIGH : LOW);
   if (PRIVACY_LED_PIN >= 0) digitalWrite(PRIVACY_LED_PIN, on ? HIGH : LOW);
 }
 
@@ -56,20 +52,20 @@ static bool initCamera() {
   camera_config_t c = {};
   c.ledc_channel = LEDC_CHANNEL_0;
   c.ledc_timer = LEDC_TIMER_0;
-  c.pin_d0 = 15;
-  c.pin_d1 = 17;
-  c.pin_d2 = 18;
-  c.pin_d3 = 16;
-  c.pin_d4 = 14;
-  c.pin_d5 = 12;
-  c.pin_d6 = 11;
-  c.pin_d7 = 48;
-  c.pin_xclk = 10;
-  c.pin_pclk = 13;
-  c.pin_vsync = 38;
-  c.pin_href = 47;
-  c.pin_sccb_sda = 40;
-  c.pin_sccb_scl = 39;
+  c.pin_d0 = CAM_PIN_D0;
+  c.pin_d1 = CAM_PIN_D1;
+  c.pin_d2 = CAM_PIN_D2;
+  c.pin_d3 = CAM_PIN_D3;
+  c.pin_d4 = CAM_PIN_D4;
+  c.pin_d5 = CAM_PIN_D5;
+  c.pin_d6 = CAM_PIN_D6;
+  c.pin_d7 = CAM_PIN_D7;
+  c.pin_xclk = CAM_PIN_XCLK;
+  c.pin_pclk = CAM_PIN_PCLK;
+  c.pin_vsync = CAM_PIN_VSYNC;
+  c.pin_href = CAM_PIN_HREF;
+  c.pin_sccb_sda = CAM_PIN_SDA;
+  c.pin_sccb_scl = CAM_PIN_SCL;
   c.pin_pwdn = -1;
   c.pin_reset = -1;
   c.xclk_freq_hz = 20000000;
@@ -84,6 +80,15 @@ static bool initCamera() {
   if (err != ESP_OK) {
     Serial.printf("[cam] init 실패 0x%x\n", err);
     return false;
+  }
+  sensor_t *s = esp_camera_sensor_get();
+  if (s) {
+    Serial.printf("[cam] sensor PID=0x%x\n", s->id.PID);
+    if (s->id.PID == OV3660_PID) { // DFR1154: Espressif 예제와 같은 기본 보정
+      s->set_vflip(s, 1);
+      s->set_brightness(s, 1);
+      s->set_saturation(s, -2);
+    }
   }
   return true;
 }
@@ -241,10 +246,14 @@ void setup() {
   pinMode(BUTTON_PIN, INPUT_PULLUP);
   pinMode(USER_LED_PIN, OUTPUT);
   if (PRIVACY_LED_PIN >= 0) pinMode(PRIVACY_LED_PIN, OUTPUT);
+  if (IR_LED_PIN >= 0) { // 적외선 조명은 v0에서 쓰지 않으므로 꺼 둔다
+    pinMode(IR_LED_PIN, OUTPUT);
+    digitalWrite(IR_LED_PIN, LOW);
+  }
   led(false);
   delay(500);
 
-  Serial.println("\n=== LENSAX glass v0 ===");
+  Serial.println("\n=== LENSAX glass v0 (" BOARD_NAME ") ===");
   bool cam = initCamera();
   bool mic = initMic();
   Serial.printf("[init] camera=%d mic=%d psram=%u\n", cam, mic, (unsigned)ESP.getPsramSize());

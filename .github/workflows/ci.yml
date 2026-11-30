@@ -27,10 +27,10 @@ jobs:
           path: ~/.platformio
           key: pio-${{ hashFiles('firmware/lensax-glass/platformio.ini') }}
       - run: pip install platformio
-      - name: Build firmware (config.example.h 사용)
+      - name: Build firmware, 모든 보드 (config.example.h 사용)
         working-directory: firmware/lensax-glass
-        run: pio run
+        run: pio run -e dfr1154 -e xiao_esp32s3_sense
       - uses: actions/upload-artifact@v4
         with:
           name: lensax-glass-firmware
-          path: firmware/lensax-glass/.pio/build/xiao_esp32s3_sense/firmware.bin
+          path: firmware/lensax-glass/.pio/build/*/firmware.bin
