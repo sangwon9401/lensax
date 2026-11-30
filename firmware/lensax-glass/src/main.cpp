@@ -13,10 +13,13 @@
 #include <driver/i2s.h>
 #include <esp_camera.h>
 
-// 프레임워크에도 config.h 라는 파일이 있어서, 프로젝트 파일을 경로로 정확히 가리킨다
+// 사용자 설정: include/config.h (없으면 config.example.h 값으로 빌드)
+// 프레임워크에도 config.h 라는 파일이 있어 이름만으로는 구분이 안 되므로,
+// 설정값(WIFI_SSID)이 실제로 정의됐는지로 판단한다.
 #if __has_include("../include/config.h")
 #include "../include/config.h"
-#else
+#endif
+#ifndef WIFI_SSID
 #warning "include/config.h 가 없어 config.example.h 값으로 빌드합니다"
 #include "../include/config.example.h"
 #endif
