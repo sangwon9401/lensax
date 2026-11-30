@@ -71,9 +71,39 @@ async function wear() {
   out(b.spoken);
 }
 
+// ---- 웹캠 모드: 안경 카메라 대신 PC 웹캠 ----
+const camActive = () => { const v = $("cam"); return !!(v.srcObject && v.videoWidth); };
+function captureFrame() {
+  if (!camActive()) return Promise.resolve(null);
+  const v = $("cam"), c = document.createElement("canvas");
+  const scale = Math.min(1, 800 / v.videoWidth); // 안경과 같은 800px급 해상도
+  c.width = Math.round(v.videoWidth * scale); c.height = Math.round(v.videoHeight * scale);
+  c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+  const lens = document.querySelector(".lens"); lens.classList.add("flash"); setTimeout(() => lens.classList.remove("flash"), 180);
+  return new Promise((res) => c.toBlob(res, "image/jpeg", 0.85));
+}
+async function glassAsk({ text = "", audio = null } = {}) {
+  if (!userId) return alert("먼저 안경을 착용하세요");
+  const fd = new FormData();
+  fd.append("user_id", userId);
+  if (text) fd.append("question", text);
+  if (audio) fd.append("audio", audio, "voice.webm");
+  const frame = await captureFrame();
+  if (frame) fd.append("image", frame, "glass.jpg");
+  if (!text && !audio && !frame) return out("카메라를 켜거나 질문을 입력하세요");
+  out("생각 중…");
+  const r = await fetch("/api/glass/ask", { method: "POST", body: fd });
+  const j = await r.json();
+  if (!r.ok) return out(j.detail || "요청 실패");
+  hud(j.answer); speak(j.answer);
+  out(`🗣 ${j.heard || "(사진만)"}\n➜ ${j.route === "look" ? "사진 보고 답함" : "사내 문서에서 답함"}\n\n${j.answer}` +
+      (j.sources.length ? "\n\n— 출처 —\n" + j.sources.map((s) => `${s.doc} › ${s.heading}`).join("\n") : ""));
+}
+
 async function ask(question) {
   if (!userId) return alert("먼저 안경을 착용하세요");
   if (!question) return;
+  if (camActive() && !meetingId) return glassAsk({ text: question });
   out("생각 중…");
   const r = await post("/api/ask", { user_id: userId, question, meeting_id: meetingId });
   hud(r.answer); speak(r.answer);
@@ -123,7 +153,9 @@ async function micDown() {
     rec.ondataavailable = (e) => chunks.push(e.data);
     rec.onstop = async () => {
       stream.getTracks().forEach((t) => t.stop());
-      const fd = new FormData(); fd.append("file", new Blob(chunks, { type: "audio/webm" }), "voice.webm");
+      const blob = new Blob(chunks, { type: "audio/webm" });
+      if (!meetingId) return glassAsk({ audio: blob }).catch((e) => out(e.message));
+      const fd = new FormData(); fd.append("file", blob, "voice.webm");
       const r = await fetch("/api/stt", { method: "POST", body: fd });
       const j = await r.json();
       if (!r.ok) return out(j.detail);
@@ -141,6 +173,19 @@ $("mStart").onclick = () => startMeeting().catch((e) => out(e.message));
 $("mEnd").onclick = () => endMeeting().catch((e) => out(e.message));
 $("utter").onkeydown = (e) => { if (e.key === "Enter") addUtter().catch((e) => out(e.message)); };
 $("mic").onmousedown = micDown; $("mic").onmouseup = micUp; $("mic").onmouseleave = micUp;
+$("look").onclick = () => { if (!camActive()) return out("먼저 '카메라'를 켜세요"); glassAsk().catch((e) => out(e.message)); };
+// 단축키: 입력창 밖에서 스페이스 누르고 말하기, P 사진 설명
+const typing = (e) => e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT" ||
+  (e.target.tagName === "INPUT" && !["checkbox", "radio", "button"].includes(e.target.type));
+let spaceDown = false;
+document.addEventListener("keydown", (e) => {
+  if (typing(e)) return;
+  if (e.code === "Space" && !spaceDown) { e.preventDefault(); spaceDown = true; micDown(); }
+  if (e.key === "p" || e.key === "P") $("look").click();
+});
+document.addEventListener("keyup", (e) => {
+  if (e.code === "Space" && spaceDown) { e.preventDefault(); spaceDown = false; micUp(); }
+});
 $("inject").onclick = async () => {
   if (!userId) return alert("먼저 안경을 착용하세요");
   await post("/api/demo/inject", { to: [userId], source: "mail", sender: "박리드", title: "[긴급] 결제 승인 실패율 상승",

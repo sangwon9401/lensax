@@ -164,6 +164,31 @@ async def look(user_id: str = Form(...), question: str = Form(""), image: Upload
     return await assistant.look(ws, user_id, data, question)
 
 
+@app.post("/api/glass/ask")
+async def glass_ask(user_id: str = Form(...), question: str = Form(""),
+                    audio: UploadFile | None = File(None), image: UploadFile | None = File(None)):
+    """안경(또는 웹캠 시뮬레이터)의 질문 하나를 처리한다.
+
+    음성이 오면 STT로 바꾸고, 사진이 있고 '보고 있는 것'에 대한 질문이면 비전 모델로, 아니면 문서 Q&A로 보낸다.
+    """
+    _user(user_id)
+    heard = question.strip()
+    if audio is not None:
+        if not stt.available():
+            raise HTTPException(501, "STT 미설치: pip install faster-whisper 후 모델을 반입하세요")
+        data = await audio.read()
+        suffix = "." + (audio.filename or "a.webm").rsplit(".", 1)[-1]
+        heard = (await asyncio.to_thread(stt.transcribe, data, settings.stt_model, suffix)).strip()
+    img = await image.read() if image is not None else b""
+    if img and (not heard or assistant.is_visual(heard)):
+        route, r = "look", await assistant.look(ws, user_id, img, heard)
+    elif heard:
+        route, r = "ask", await assistant.ask(ws, user_id, heard)
+    else:
+        raise HTTPException(400, "질문이나 사진이 필요합니다")
+    return {"heard": heard, "route": route, **r}
+
+
 @app.post("/api/demo/inject")
 async def demo_inject(req: InjectReq):
     """데모용: 새 메일/메시지가 도착한 상황을 만든다."""

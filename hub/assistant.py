@@ -109,6 +109,15 @@ async def draft_reply(ws: Workspace, user_id: str, item_id: str, intent: str = "
     return {"item": item.to_dict(), "draft": draft, "sources": [h.to_dict() for h in hits]}
 
 
+# 이런 말이 들어가면 '보고 있는 것'에 대한 질문으로 보고 사진과 함께 비전 모델에 보낸다 (bridge/app.py와 같은 목록)
+VISUAL_WORDS = ("이거", "이건", "이게", "저거", "저건", "여기", "이 문서", "이 화면", "보이는", "보여", "읽어",
+                "화면", "사진", "봐", "뭐라고 써", "적혀")
+
+
+def is_visual(text: str) -> bool:
+    return any(w in text for w in VISUAL_WORDS)
+
+
 DEFAULT_LOOK_QUESTION = "지금 내가 보고 있는 것을 업무 관점에서 짧게 설명하고, 문서라면 핵심만 요약해줘."
 
 

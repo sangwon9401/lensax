@@ -30,3 +30,4 @@ pre { white-space:pre-wrap; word-break:break-word; background:#0d131b; border:1p
 .item { padding:6px 0; border-bottom:1px dashed var(--line); display:flex; gap:8px; align-items:baseline; }
 .item .t { flex:1; } .item button { padding:2px 8px; font-size:12px; }
 .tag { font-size:11px; color:var(--muted); min-width:64px; }
+.lens.flash::after { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.35); pointer-events: none; }

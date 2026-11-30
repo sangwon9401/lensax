@@ -98,3 +98,21 @@ def test_look_accepts_photo_and_question():
 def test_look_default_question():
     r = client.post("/api/look", data={"user_id": "kim"}, files={"image": ("p.jpg", b"\xff\xd8xx", "image/jpeg")})
     assert r.json()["question"].startswith("지금 내가 보고 있는 것")
+
+
+def test_glass_ask_routes_visual_question_to_photo():
+    r = client.post("/api/glass/ask", data={"user_id": "kim", "question": "이 문서에 적힌 내용 맞아?"},
+                    files={"image": ("g.jpg", b"\xff\xd8xx", "image/jpeg")}).json()
+    assert r["route"] == "look" and r["answer"]
+
+
+def test_glass_ask_routes_plain_question_to_docs_even_with_photo():
+    r = client.post("/api/glass/ask", data={"user_id": "kim", "question": "결제 승인 타임아웃 몇 초야?"},
+                    files={"image": ("g.jpg", b"\xff\xd8xx", "image/jpeg")}).json()
+    assert r["route"] == "ask" and "5초" in r["sources"][0]["text"]
+
+
+def test_glass_ask_photo_only_and_empty():
+    r = client.post("/api/glass/ask", data={"user_id": "kim"}, files={"image": ("g.jpg", b"\xff\xd8xx", "image/jpeg")}).json()
+    assert r["route"] == "look"
+    assert client.post("/api/glass/ask", data={"user_id": "kim"}).status_code == 400
